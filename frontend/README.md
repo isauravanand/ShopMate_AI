@@ -1,46 +1,31 @@
-# Getting Started with Create React App
+# ShopMate AI — Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This is the frontend client for **ShopMate AI**, built with React 18, TypeScript, Tailwind CSS, and Material UI (MUI).
+
+## Features
+- **Modern E-Commerce Catalog & Detail Views**: Responsive product grid with real-time search, category filters, and detailed specification breakdowns.
+- **ShopMate Concierge (AI Chat Drawer)**: Conversational assistant integration with live Markdown-to-Product-Card rendering and "Ask AI about this product" deep links.
+- **Product Comparison Dock & Modal**: Interactive side-by-side comparison tray comparing 2–4 products with structured specification matrices.
+- **Cart & Authentication**: Server-authoritative shopping cart with live currency localization in Indian Rupees (₹) and Google OAuth support.
 
 ## Available Scripts
 
-In the project directory, you can run:
+In this directory, you can run:
 
 ### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+Runs the app in development mode at [http://localhost:3000](http://localhost:3000).
 
 ### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Launches the test runner in interactive or single-run mode:
+```bash
+npm test -- --watchAll=false
+```
 
 ### `npm run build`
+Builds the production-ready bundle to the `build` folder.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Environment Variables
+Refer to `.env.example`:
+```ini
+REACT_APP_BACKEND_URL=http://localhost:8000
+```
