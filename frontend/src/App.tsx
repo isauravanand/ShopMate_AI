@@ -1,41 +1,49 @@
-import React, { useState, createContext } from "react";
-import logo from "./logo.svg";
+import React from "react";
 import "./App.css";
 
 import Navigation from "./components/shared/navigation/Navigation";
+import Footer from "./components/shared/footer/Footer";
+import ChatWidget from "./components/assistant/ChatWidget";
+import ComparisonBottomDock from "./components/assistant/ComparisonBottomDock";
+import ProductComparisonModal from "./components/assistant/ProductComparisonModal";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-//Page Imports
+// Page Imports
 import Products from "./pages/product/Products";
 import ProductPage from "./pages/product/ProductPage";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
-import { ICartContext, ICartItem } from './types/CartTypes';
 
-export const CartContext = createContext<ICartContext>({
-  cart: [],
-  setCart: () => {}  // Placeholder function
-});
+// Context Providers
+import { AuthProvider } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
+import { ComparisonProvider } from "./context/ComparisonContext";
 
 function App() {
-  const [cart, setCart] = useState<ICartItem[]>([]);
   return (
-    <div className="App">
-      <CartContext.Provider value={{cart, setCart}}>
-        <BrowserRouter>
-          <Navigation />
-          <Routes>
-            <Route path="/" element={<Products />}></Route>
-            <Route path="/register" element={<Register />}></Route>
-            <Route path="/login" element={<Login />}></Route>
-            <Route path="/products" element={<Products />}></Route>
-            <Route
-              path="/products/:productID/"
-              element={<ProductPage />}
-            ></Route>
-          </Routes>
-        </BrowserRouter>
-      </CartContext.Provider>
+    <div className="min-h-screen bg-white text-gray-900 flex flex-col font-sans selection:bg-black selection:text-white">
+      <AuthProvider>
+        <CartProvider>
+          <ComparisonProvider>
+            <BrowserRouter>
+              <Navigation />
+              <main className="flex-1 w-full bg-white">
+                <Routes>
+                  <Route path="/" element={<Products />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/products" element={<Products />} />
+                  <Route path="/products/:productID" element={<ProductPage />} />
+                </Routes>
+              </main>
+              <ChatWidget />
+              <ComparisonBottomDock />
+              <ProductComparisonModal />
+              <Footer />
+            </BrowserRouter>
+          </ComparisonProvider>
+        </CartProvider>
+      </AuthProvider>
     </div>
   );
 }

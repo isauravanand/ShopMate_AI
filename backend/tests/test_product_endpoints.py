@@ -8,22 +8,45 @@ from app.models.sqlalchemy.product import Product
 def client():
     return TestClient(app)
 
-def test_product_listing_endpoint_status_and_structure(client):
-    """Verify that GET /products returns HTTP 200 and a list of products using injected session."""
+def test_product_listing_default_pagination(client):
+    """Verify that GET /products defaults to limit=10 and page=0."""
     response = client.get("/products")
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
+    assert len(data) <= 10
     if len(data) > 0:
-        first_product = data[0]
-        assert "slug" in first_product
-        assert "product_name" in first_product
-        assert "price" in first_product
+        first = data[0]
+        assert "slug" in first
+        assert "product_name" in first
+        assert "price" in first
+
+def test_product_listing_custom_pagination(client):
+    """Verify that GET /products respects custom page and limit parameters."""
+    response = client.get("/products?page=0&limit=2")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) <= 2
+
+def test_product_listing_invalid_negative_page(client):
+    """Verify that GET /products?page=-1 is rejected with 422 Unprocessable Entity."""
+    response = client.get("/products?page=-1")
+    assert response.status_code == 422
+
+def test_product_listing_invalid_zero_limit(client):
+    """Verify that GET /products?limit=0 is rejected with 422 Unprocessable Entity."""
+    response = client.get("/products?limit=0")
+    assert response.status_code == 422
+
+def test_product_listing_invalid_negative_limit(client):
+    """Verify that GET /products?limit=-5 is rejected with 422 Unprocessable Entity."""
+    response = client.get("/products?limit=-5")
+    assert response.status_code == 422
 
 def test_product_detail_endpoint_valid_slug(client):
     """Verify that GET /products/{product_slug} returns HTTP 200 for an existing product."""
-    # First get a valid product slug from listing
-    list_response = client.get("/products")
+    list_response = client.get("/products?limit=1")
     assert list_response.status_code == 200
     products = list_response.json()
     
@@ -42,11 +65,15 @@ def test_product_detail_endpoint_nonexistent_slug(client):
     assert response.status_code == 404
     assert response.json()["detail"] == "Product not found"
 
+def test_redundant_cart_stub_removed(client):
+    """Verify that the broken /product/{slug}/cart stub is removed and returns 404/405 rather than 500 NameError."""
+    response = client.post("/product/test-slug/cart")
+    assert response.status_code in [404, 405]
+
 def test_dependency_override_isolation(client):
     """Verify that FastAPI dependency_overrides[get_db] allows isolated mocking of database session."""
     from unittest.mock import MagicMock
     from sqlalchemy.orm import Session
-    from app.models.sqlalchemy.product import Product
 
     mock_session = MagicMock(spec=Session)
     mock_product = Product(
@@ -72,11 +99,11 @@ def test_dependency_override_isolation(client):
 
     app.dependency_overrides[get_db] = override_get_db
     try:
-        response = client.get("/products")
+        response = client.get("/products?page=0&limit=10")
         assert response.status_code == 200
         data = response.json()
         assert len(data) == 1
         assert data[0]["slug"] == "mocked-test-product"
-        mock_session.query.assert_called_once()
+        mock_session.query.assert_called_once_with(Product)
     finally:
         app.dependency_overrides.clear()

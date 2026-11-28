@@ -1,35 +1,64 @@
-from fastapi import APIRouter, Path, Query
-from app.schemas.cart_schemas import CartBase, CartItemBase
+from fastapi import APIRouter, Depends, Path, status
+from sqlalchemy.orm import Session
 
-cart_router = APIRouter()
+from app.db import get_db
+from app.models.sqlalchemy.user import User
+from app.services.user_service import UserServices
+from app.services.cart_service import CartService
+from app.schemas.cart_schemas import (
+    CartItemAdd,
+    CartItemUpdate,
+    CartResponse
+)
 
-@cart_router.get("/cart/{user_id}", response_model=CartBase)
-def get_user_cart(user_id: int = Path(..., description="The unique identifier of the user", examples=[123])):
-    """Retrieve the cart for a specific user by their user ID."""
-    pass
+cart_router = APIRouter(prefix="/cart", tags=["Cart"])
 
-@cart_router.post("/cart/{user_id}", response_model=CartBase)
-def add_to_user_cart(user_id: int = Path(..., description="The user's unique identifier", examples=[123]),
-                     product_id: int = Query(..., description="The unique identifier of the product", examples=[101]),
-                     product_size: str = Query(..., description="The size of the product", examples=["M"]),
-                     product_color: str = Query(..., description="The color of the product", examples=["Red"])):
-    """Add an item to a user's cart by specifying product details."""
-    pass
 
-@cart_router.delete("/cart/{user_id}/{cart_item_id}", response_model=CartBase)
-def remove_from_user_cart(user_id: int = Path(..., description="The user's unique identifier", examples=[123]),
-                          cart_item_id: int = Path(..., description="The unique identifier of the cart item", examples=[456])):
-    """Remove an item from the user's cart using the cart item ID."""
-    pass
+@cart_router.get("", response_model=CartResponse, status_code=status.HTTP_200_OK)
+def get_authenticated_cart(
+    current_user: User = Depends(UserServices.get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Retrieve the shopping cart belonging strictly to the currently authenticated user."""
+    return CartService.get_cart(db, current_user.uuid)
 
-@cart_router.put("/cart/{user_id}/{cart_item_id}", response_model=CartBase)
-def modify_cart_item_quantity(user_id: int = Path(..., description="The user's unique identifier", examples=[123]),
-                              cart_item_id: int = Path(..., description="The unique identifier of the cart item", examples=[456]),
-                              quantity: int = Query(..., description="New quantity of the product", examples=[2])):
-    """Modify the quantity of an existing cart item. """
-    pass
 
-@cart_router.get("/cart/{user_id}/price", response_model=dict)
-def get_cart_price(user_id: int = Path(..., description="The user's unique identifier", examples=[123])):
-    """Calculate and retrieve the total price of the cart for a given user/session."""
-    pass
+@cart_router.post("/items", response_model=CartResponse, status_code=status.HTTP_201_CREATED)
+def add_item_to_cart(
+    item_data: CartItemAdd,
+    current_user: User = Depends(UserServices.get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Add a product item to the authenticated user's cart with size and stock validation."""
+    return CartService.add_item_to_cart(db, current_user.uuid, item_data)
+
+
+@cart_router.patch("/items/{item_id}", response_model=CartResponse, status_code=status.HTTP_200_OK)
+@cart_router.put("/items/{item_id}", response_model=CartResponse, status_code=status.HTTP_200_OK)
+def update_cart_item(
+    update_data: CartItemUpdate,
+    item_id: int = Path(..., description="ID of the cart item to update", ge=1),
+    current_user: User = Depends(UserServices.get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update item quantity in the cart. Rejects updates if the item does not belong to the user."""
+    return CartService.update_cart_item_quantity(db, current_user.uuid, item_id, update_data.quantity)
+
+
+@cart_router.delete("/items/{item_id}", response_model=CartResponse, status_code=status.HTTP_200_OK)
+def remove_cart_item(
+    item_id: int = Path(..., description="ID of the cart item to remove", ge=1),
+    current_user: User = Depends(UserServices.get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Remove a specific item from the cart. Returns 404 if the item belongs to another user."""
+    return CartService.remove_cart_item(db, current_user.uuid, item_id)
+
+
+@cart_router.delete("", response_model=CartResponse, status_code=status.HTTP_200_OK)
+def clear_cart(
+    current_user: User = Depends(UserServices.get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Remove all items from the authenticated user's cart."""
+    return CartService.clear_cart(db, current_user.uuid)

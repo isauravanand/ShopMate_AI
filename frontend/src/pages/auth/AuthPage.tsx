@@ -1,26 +1,15 @@
 import React from "react";
 
-import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import CardActions from "@mui/material/CardActions";
-import CardContent from "@mui/material/CardContent";
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
-
 type Props = {
-  children: string | JSX.Element | JSX.Element[];
+  children: React.ReactNode;
 };
+
 export default function AuthPage({ children }: Props) {
   return (
-    <main>
-      <section
-        id="authentication-section"
-        className="w-full max-w-[400px] h-[600px] pt-2 px-0 flex justify-center items-center"
-      >
-        <Card className="w-full max-w-[500px] flex flex-col items-start">
-          <CardContent>{children}</CardContent>
-        </Card>
-      </section>
-    </main>
+    <div className="w-full min-h-[calc(100vh-160px)] bg-[#fafafa] flex items-center justify-center py-16 px-4">
+      <div className="w-full max-w-md bg-white border border-gray-100 p-8 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
+        {children}
+      </div>
+    </div>
   );
 }

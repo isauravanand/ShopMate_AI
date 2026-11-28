@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Float, Integer, Text, ForeignKey, DateTime, Table
+from sqlalchemy import Column, String, Float, Integer, Text, ForeignKey, DateTime, Table, JSON
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.db import Base
@@ -7,6 +7,7 @@ from .review import *
 
 class Product(Base):
     __tablename__ = 'products'
+    __table_args__ = {'extend_existing': True}
 
     id = Column(Integer, primary_key=True)
     slug = Column(String)
@@ -17,6 +18,7 @@ class Product(Base):
     blurb = Column(Text, nullable=True)
     description = Column(Text, nullable=True)
     image_url = Column(String, nullable=True)
+    specifications = Column(JSON, nullable=True)
 
     reviews = relationship("Review", back_populates="product")
     categories = relationship("Category", secondary=product_categories, back_populates="products")
@@ -34,3 +36,7 @@ class ProductSize(Base):
 
     product = relationship("Product", back_populates="sizes")
     cart_items = relationship("Cart_Item", back_populates="product_size")
+
+    @property
+    def id(self):
+        return self.size_id

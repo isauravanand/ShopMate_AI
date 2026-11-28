@@ -10,3 +10,8 @@ python-jose
 passlib
 python-dotenv
 colorama
+google-auth
+pydantic-ai>=2.50.0
+groq>=1.7.0
+qdrant-client>=1.20.0
+fastembed>=0.9.0

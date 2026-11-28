@@ -6,7 +6,10 @@ This is an e-commerce project built using React as the frontend, MaterialUI and 
 ## Technologies Used
 - **Frontend**: React, MaterialUI, Tailwind CSS
 - **Backend**: FastAPI (Python)
-- **Database**: PostgreSQL
+- **Database**: PostgreSQL (Relational Catalog & Cart)
+- **Vector Database**: Qdrant (Semantic Knowledge & Policies)
+- **Embeddings**: FastEmbed (sentence-transformers/all-MiniLM-L6-v2)
+- **AI Agent**: Pydantic AI with Groq
 - **Containerization**: Docker
 - **CI/CD**: GitHub Actions, Docker Hub
 - **Reverse Proxy**: Nginx
@@ -16,6 +19,7 @@ This is an e-commerce project built using React as the frontend, MaterialUI and 
 - **User Registration and Authentication**: Customers can register and log in to the platform.
 - **Product Catalog**: Customers can browse and search for products.
 - **Shopping Cart**: Customers can add products to their cart and proceed to checkout.
+- **AI Shopping Assistant & Hybrid RAG**: Conversational assistant powered by Pydantic AI and Groq with hybrid retrieval across PostgreSQL catalog tables and a Qdrant vector knowledge base for store policies, shipping, returns, and FAQs. Detailed guide in [docs/rag-architecture.md](docs/rag-architecture.md).
 - **Order Management**: Customers can view their order history and track the status of their orders.
 - **Admin Panel**: Admins can manage products, orders, and user accounts.
 

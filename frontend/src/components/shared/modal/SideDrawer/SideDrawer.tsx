@@ -1,62 +1,53 @@
 import * as React from "react";
-import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
-import Button from "@mui/material/Button";
-import List from "@mui/material/List";
-import Divider from "@mui/material/Divider";
-import ListItem from "@mui/material/ListItem";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import InboxIcon from "@mui/icons-material/MoveToInbox";
-import MailIcon from "@mui/icons-material/Mail";
-import CloseIcon from "@mui/icons-material/Close";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
-import { Typography } from "@mui/material";
+interface SideDrawerProps {
+  title: string;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  children: React.ReactNode;
+}
 
-type Anchor = "right";
-
-export default function SideDrawer({ title, open, setOpen, children }: any) {
-  const toggleDrawer =
-    (open: boolean) => (event: React.KeyboardEvent | React.MouseEvent) => {
-      if (
-        event.type === "keydown" &&
-        ((event as React.KeyboardEvent).key === "Tab" ||
-          (event as React.KeyboardEvent).key === "Shift")
-      ) {
-        return;
-      }
-
-      setOpen(open);
-    };
-
-  const list = (anchor: Anchor) => (
-    <Box sx={{ width: 500, height: "100%" }} role="presentation">
-      <div
-        style={{
-          height: "auto",
-          padding: 10,
-          display: "flex",
-          width: "100%",
-          justifyContent:"space-between",
-          alignItems: "center",
-        }}
-      >
-        <Typography fontWeight={600}>{title}</Typography>
-        <button onClick={toggleDrawer(false)}>
-          <CloseIcon />
-        </button>
-      </div>
-      <Divider/>
-      <Box sx={{ padding: 4, height: "92%", position: "relative" }}>{children}</Box>
-    </Box>
-  );
+export default function SideDrawer({ title, open, setOpen, children }: SideDrawerProps) {
+  const handleClose = () => {
+    setOpen(false);
+  };
 
   return (
-    <div>
-      <Drawer anchor={"right"} open={open} onClose={toggleDrawer(false)}>
-        {list("right")}
-      </Drawer>
-    </div>
+    <Drawer
+      anchor="right"
+      open={open}
+      onClose={handleClose}
+      PaperProps={{
+        sx: {
+          width: "100%",
+          maxWidth: { xs: "100%", sm: "460px" },
+          bgcolor: "#ffffff",
+          boxShadow: "-8px 0 30px rgba(0, 0, 0, 0.08)",
+          display: "flex",
+          flexDirection: "column",
+        },
+      }}
+    >
+      {/* Drawer Header */}
+      <div className="h-16 px-6 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-900">
+          {title}
+        </span>
+        <button
+          onClick={handleClose}
+          className="p-1 text-gray-400 hover:text-black transition-colors focus:outline-none"
+          aria-label="Close bag drawer"
+        >
+          <CloseOutlinedIcon sx={{ fontSize: 20 }} />
+        </button>
+      </div>
+
+      {/* Drawer Content Body */}
+      <div className="flex-1 overflow-y-auto px-6 py-6 bg-white flex flex-col">
+        {children}
+      </div>
+    </Drawer>
   );
 }

@@ -8,6 +8,7 @@ from sqlalchemy.sql import func
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .cart import Cart
+    from .conversation import Conversation
 
 from app.db import Base
 
@@ -19,7 +20,13 @@ class User(Base):
     first_name = Column(String, nullable=True)
     last_name = Column(String, nullable=True)
     email = Column(String, unique=True, nullable=False)
+    google_sub = Column(String, unique=True, nullable=True, index=True)
     hashed_password = Column(String, nullable=False)
+    # NOTE: 'salt' is a legacy database column with a NOT NULL constraint.
+    # Modern password hashing uses Argon2 (passlib), which automatically generates,
+    # embeds, and validates its own cryptographic salt within the 'hashed_password' string.
+    # This column is retained strictly for database schema backwards compatibility,
+    # MUST NOT be used as a secondary salt, and MUST NOT be altered or removed.
     salt = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -29,6 +36,7 @@ class User(Base):
     cart = relationship("Cart", back_populates="user", uselist=False, cascade="all, delete-orphan")
     orders = relationship("Order", back_populates="user")
     reviews = relationship('Review', back_populates='author')
+    conversations = relationship("Conversation", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         """Provides a readable representation of a user object."""
