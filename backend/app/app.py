@@ -23,12 +23,12 @@ You will be able to:
 
 
 """
-app = FastAPI(title="E-Commerce API", description=description,
-              summary="The Backend to my E-Commerce Website",
+app = FastAPI(title="ShopMate AI E-Commerce API", description=description,
+              summary="The Backend to ShopMate AI E-Commerce Platform",
               contact={
-                  "name": "Julian Lechner",
-                  "url": "https://jlechner.com",
-                  "email": "julian@jlechner.com",
+                  "name": "Saurav Anand",
+                  "url": "https://github.com/isauravanand",
+                  "email": "sauravanand1608@gmail.com",
               },
               root_path="/api")
 

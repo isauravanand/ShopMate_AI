@@ -3,10 +3,9 @@ version: "3.9"
 services:
   frontend:
     build:
-      context: julianlechner/ecommerce-frontend:latest
+      context: ./frontend
       args:
         - REACT_APP_BACKEND_URL=http://localhost/api
-        - REACT_APP_AWS_S3_BASE_URL = https://jlechner-ecommerce.s3.amazonaws.com
     ports:
       - "3000:80"
     depends_on:
@@ -17,7 +16,8 @@ services:
       - ./frontend/.env.docker
 
   backend:
-    image: julianlechner/ecommerce-backend:latest
+    build:
+      context: ./backend
     ports:
       - "8000:8000"
     depends_on:
