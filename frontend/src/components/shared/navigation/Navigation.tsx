@@ -73,6 +73,13 @@ export default function Navigation() {
         <div className="flex items-center gap-5 sm:gap-6">
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
+              <Link
+                to="/orders"
+                className="text-xs uppercase tracking-wider text-gray-700 hover:text-black font-semibold transition-colors"
+              >
+                Orders
+              </Link>
+              <span className="hidden sm:inline text-xs text-gray-300">|</span>
               <span className="hidden sm:inline text-xs tracking-wider text-gray-500">
                 {user?.first_name || user?.email.split("@")[0]}
               </span>
@@ -138,6 +145,13 @@ export default function Navigation() {
           <div className="pt-2 flex flex-col space-y-2 text-xs uppercase tracking-wider">
             {isAuthenticated ? (
               <>
+                <Link
+                  to="/orders"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-sm uppercase tracking-wider text-violet-700 font-semibold"
+                >
+                  My Orders
+                </Link>
                 <span className="text-gray-400">Signed in as {user?.email}</span>
                 <button
                   onClick={() => {

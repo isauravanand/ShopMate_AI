@@ -2,6 +2,10 @@ node_modules/
 .env
 .env.local
 .env.docker
-__pycache__
+__pycache__/
+*.pyc
+venv/
+backend/venv/
 qdrant_storage/
 .pytest_cache/
+build/

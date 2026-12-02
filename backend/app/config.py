@@ -87,3 +87,36 @@ AI_RATE_LIMIT_PER_MINUTE = int(os.getenv("AI_RATE_LIMIT_PER_MINUTE", "30"))
 # Observability (Logfire) Configuration
 ENABLE_LOGFIRE = os.getenv("ENABLE_LOGFIRE", "false").strip().lower() in ("true", "1", "yes")
 LOGFIRE_TOKEN = os.getenv("LOGFIRE_TOKEN", "").strip()
+
+# =====================================================================
+# Financial, Tax & Shipping Configuration (Production Hardened)
+# =====================================================================
+from decimal import Decimal
+
+# TAX_RATE: Configurable tax rate as a Decimal (e.g. '0.00' for zero-tax demo, or '0.18' for 18% GST).
+# Default is '0.00' (zero-tax demo) to avoid assuming or inferring unverified GST rates.
+TAX_RATE = Decimal(os.getenv("TAX_RATE", "0.00"))
+
+# TAX_INCLUSIVE: Whether catalog prices already include tax (True) or tax is added on top (False).
+TAX_INCLUSIVE = os.getenv("TAX_INCLUSIVE", "false").strip().lower() in ("true", "1", "yes")
+
+# FREE_SHIPPING_THRESHOLD: Subtotal (in INR ₹) required to qualify for complimentary delivery.
+FREE_SHIPPING_THRESHOLD = Decimal(os.getenv("FREE_SHIPPING_THRESHOLD", "999.00"))
+
+# STANDARD_SHIPPING_FEE: Delivery fee (in INR ₹) charged if subtotal is below the threshold.
+STANDARD_SHIPPING_FEE = Decimal(os.getenv("STANDARD_SHIPPING_FEE", "99.00"))
+
+# =====================================================================
+# Razorpay Payment Gateway Configuration
+# =====================================================================
+# Use test-mode keys (rzp_test_*) during development. Never commit live keys.
+# Obtain from: https://dashboard.razorpay.com/app/keys
+RAZORPAY_KEY_ID: str = os.getenv("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET: str = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
+
+# RAZORPAY_WEBHOOK_SECRET is a SEPARATE secret configured in the Razorpay dashboard
+# for validating incoming webhook payloads. It is not the same as RAZORPAY_KEY_SECRET.
+RAZORPAY_WEBHOOK_SECRET: str = os.getenv("RAZORPAY_WEBHOOK_SECRET", "").strip()
+
+# RAZORPAY_CURRENCY: ISO 4217 currency code (e.g. "INR"). Must match the Razorpay account currency.
+RAZORPAY_CURRENCY: str = os.getenv("RAZORPAY_CURRENCY", "INR").strip()

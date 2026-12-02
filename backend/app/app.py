@@ -3,10 +3,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.product_router import product_router
 from app.routers.cart_router import cart_router
+from app.routers.order_router import order_router
 from app.routers.support_router import support_router
 from app.routers.auth_router import auth_router
 from app.routers.assistant_router import assistant_router
 from app.routers.product_assistant_router import product_assistant_router
+from app.routers.payment_router import payment_router
 
 from app.db import create_tables
 from app.models.sqlalchemy import *
@@ -49,11 +51,15 @@ app.include_router(auth_router)
 app.include_router(auth_router, prefix="/api")
 app.include_router(cart_router)
 app.include_router(cart_router, prefix="/api")
+app.include_router(order_router)
+app.include_router(order_router, prefix="/api")
 app.include_router(assistant_router)
 app.include_router(assistant_router, prefix="/api")
 app.include_router(product_assistant_router)
 app.include_router(product_assistant_router, prefix="/api")
 app.include_router(support_router)
+app.include_router(payment_router)
+app.include_router(payment_router, prefix="/api")
 add_pagination(app)
 
 create_tables()

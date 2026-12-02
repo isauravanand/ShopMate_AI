@@ -1,15 +1,16 @@
-import React, { useState } from "react";
+import React from "react";
 import SideDrawer from "../modal/SideDrawer/SideDrawer";
 import { CircularProgress } from "@mui/material";
 import { useCart } from "../../../context/CartContext";
 import { useAuth } from "../../../context/AuthContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 
 export default function Cart() {
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const {
     items,
     totalItems,
@@ -24,8 +25,6 @@ export default function Cart() {
     clearCart,
   } = useCart();
 
-  const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
-
   // Free shipping threshold = ₹999
   const freeShippingThreshold = 999;
   const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
@@ -33,8 +32,8 @@ export default function Cart() {
   const shippingFee = amountRemaining === 0 ? 0 : 99;
 
   const handleCheckout = () => {
-    setCheckoutMessage("Thank you for choosing ShopMate Atelier! Secure checkout is ready.");
-    setTimeout(() => setCheckoutMessage(null), 4000);
+    setIsCartOpen(false);
+    navigate("/checkout");
   };
 
   return (
@@ -202,12 +201,6 @@ export default function Cart() {
 
           {/* Cart Summary & Checkout */}
           <div className="pt-6 border-t border-gray-100 mt-6 bg-white shrink-0">
-            {checkoutMessage && (
-              <div className="mb-3 p-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200">
-                {checkoutMessage}
-              </div>
-            )}
-
             <div className="space-y-2 text-xs text-gray-600 mb-4">
               <div className="flex justify-between">
                 <span>Subtotal</span>

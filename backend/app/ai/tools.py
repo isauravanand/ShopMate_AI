@@ -110,7 +110,7 @@ class AICartSummary(BaseModel):
     items: List[AICartItemInfo] = Field(default_factory=list, description="Line items currently in the cart")
     total_items: int = Field(0, description="Total number of physical items in the cart")
     subtotal: float = Field(0.0, description="Order subtotal in USD")
-    tax: float = Field(0.0, description="Calculated tax in USD (7%)")
+    tax: float = Field(0.0, description="Calculated tax based on configurable system rate")
     total: float = Field(0.0, description="Grand total in USD")
 
 

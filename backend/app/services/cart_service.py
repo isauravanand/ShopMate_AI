@@ -89,18 +89,34 @@ class CartService:
                 product=prod_in_cart
             ))
 
-        subtotal = round(subtotal, 2)
-        tax = round(subtotal * 0.07, 2)
-        total = round(subtotal + tax, 2)
+        if total_items == 0 or subtotal == 0.0:
+            return CartResponse(
+                id=cart.id,
+                user_id=cart.user_id,
+                items=items_response,
+                total_items=0,
+                subtotal=0.0,
+                tax=0.0,
+                total=0.0,
+                created_at=cart.created_at
+            )
+
+        from decimal import Decimal
+        from app.services.order_service import OrderService
+
+        subtotal_dec = Decimal(str(round(subtotal, 2)))
+        fin = OrderService.calculate_financials(subtotal=subtotal_dec)
+        tax_amount = float(fin["tax_amount"])
+        cart_total = float(fin["subtotal"]) if OrderService.get_tax_inclusive() else float(round(subtotal + tax_amount, 2))
 
         return CartResponse(
             id=cart.id,
             user_id=cart.user_id,
             items=items_response,
             total_items=total_items,
-            subtotal=subtotal,
-            tax=tax,
-            total=total,
+            subtotal=float(fin["subtotal"]),
+            tax=tax_amount,
+            total=cart_total,
             created_at=cart.created_at
         )
 

@@ -34,7 +34,8 @@ class User(Base):
     verification_token = Column(String, nullable=True)
     email_verified = Column(Boolean, default=False, nullable=False)
     cart = relationship("Cart", back_populates="user", uselist=False, cascade="all, delete-orphan")
-    orders = relationship("Order", back_populates="user")
+    orders = relationship("Order", back_populates="user", cascade="all, delete-orphan")
+    shipping_addresses = relationship("ShippingAddress", back_populates="user", cascade="all, delete-orphan")
     reviews = relationship('Review', back_populates='author')
     conversations = relationship("Conversation", back_populates="user", cascade="all, delete-orphan")
 
